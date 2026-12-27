@@ -1,0 +1,10 @@
+result
+result-*
+.direnv/
+.venv/
+.env
+.env.*
+*.gguf
+*.pem
+*.key
+__pycache__/
