@@ -14,7 +14,7 @@ in {
   circuits = shell (with pkgs; [ ngspice kicad ]);
   simulation = shell [ (python scientific) pkgs.gnumake ];
   cad = shell (with pkgs; [ openscad freecad (python (ps: with ps; [ numpy trimesh pytest ])) ]);
-  trading = shell [ (python (ps: scientific ps ++ (with ps; [ scikitlearn statsmodels backtesting yfinance ]))) ];
+  trading = shell [ (python (ps: scientific ps ++ (with ps; [ scikit-learn statsmodels backtesting yfinance ]))) ];
   local-ai = shell [ (pkgs.llama-cpp.override { cudaSupport = false; rocmSupport = false; vulkanSupport = false; }) ];
   local-ai-cuda = shell [ (pkgs.llama-cpp.override { cudaSupport = true; }) ];
   containers = shell [ pkgs.podman ];

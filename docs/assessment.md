@@ -8,7 +8,7 @@ Inspected 2026-12-27. Current OS is NixOS 26.11 (Zokor), build 26.11.3765.6aa7b2
 | Memory | 15 GiB usable (16 GB class), 10 GiB available at inspection, no swap | Reference desktop/laptop declare a disk swap partition; WRX declares no swap |
 | Graphics | Intel UHD-class 8086:3e9b via i915; NVIDIA 10de:1f91 via nouveau, GTX 1650 4 GB per user specification | WRX module targets two AMD GPUs, ROCm/Vulkan, multi-instance llama.cpp |
 | Storage | KINGSTON RBUSNS8154P3512GJ1 476.9 GiB; ext4 root, 1 GiB EFI, ~434 GiB free | Separate host-specific UUIDs and partitions |
-| Networking | Intel 8086:a370 Wi-Fi via iwlwifi, Realtek 10ec:8168 Ethernet via r8169; NetworkManager | NetworkManager plus MQTT, Cloudflare, VPN and SSH modules |
+| Networking | Intel 8086:a370 Wi-Fi via iwlwifi, Realtek 10ec:8168 Ethernet via r8169; NetworkManager; Wi-Fi interface up, Ethernet down | NetworkManager plus MQTT, Cloudflare, VPN and SSH modules |
 | Desktop | GNOME/GDM, PipeWire, Firefox | Hyprland/greetd, Stylix, Kitty, Waybar |
 | Power | On AC, 100% battery, GPU runtime suspended; CPU package 79°C at sampled instant, PCH 49°C, wireless 43°C | Reference explicit idle/suspend helpers; server-focused GPU monitoring |
 
@@ -16,7 +16,7 @@ PCI IDs and driver links were read from sysfs because pciutils and nvidia-smi ar
 
 ## Reference architecture
 
-Reference [repository](https://github.com/cragone/nixos-config), main branch, latest commit observed c7de647b7797a8502af9f9f5478e7fd754c212e6. Git and outbound DNS are unavailable in the shell, so cloning was attempted and failed. The GitHub connector retrieved the requested files directly. No reference scripts were executed.
+Reference [repository](https://github.com/cragone/nixos-config), main branch, latest commit observed c7de647b7797a8502af9f9f5478e7fd754c212e6. Git and outbound DNS are unavailable in the shell, so cloning was attempted and failed. The GitHub connector retrieved the requested files directly; a partial reference snapshot is stored in /tmp/calmoney-nixos-reference. No reference scripts were executed.
 
 | File | Findings and adopted approach |
 |---|---|
@@ -50,8 +50,9 @@ Reference agent alternatives include Claude Code (useful independent review if a
 
 - The original hardware file was compared byte-for-byte against /etc/nixos; the backup has SHA-256 checksums.
 - The installed 26.11 channel evaluation succeeded for both base and optional NVIDIA configurations, with no failed assertions or warnings. The optional evaluated driver package version is 620.73.04.
-- All development shell package lists evaluated. Actual derivation builds and launching applications require Nix daemon access.
+- All development shell package lists evaluated, and scientific Python package names, versions and broken metadata were checked separately. The Codex profile installer passed a temporary-directory installation, idempotency and conflict-protection check. Actual derivation builds and launching applications require Nix daemon access.
 - Nix daemon socket is unavailable inside this session. Flake lock and build attempts returned Operation not permitted. The flake input is an exact revision, but flake.lock still needs to be generated on the host.
+- Git main was initialized locally with libgit2. Initial commit author is calmoney <calmoney@localhost> because no Git identity was supplied.
 - The installed system has generation 1. No system activation, driver replacement, privilege change, network service or generation cleanup was performed.
 - Baseline temperatures are a single sample only. No load test was conducted; compare temperatures and power at matched ambient temperature, AC mode and workload.
 

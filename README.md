@@ -13,14 +13,13 @@ cd ~/Projects/codex-workstation
 nix --extra-experimental-features 'nix-command flakes' flake lock "path:$PWD"
 ```
 
-Use Git via `nix --extra-experimental-features 'nix-command flakes' shell github:NixOS/nixpkgs/6aa7b2cef3e53e8098d6f01a7dc8f54b350f4957#git -c git --version` if Git is unavailable. To initialize and commit the project in that shell:
+Use Git via `nix --extra-experimental-features 'nix-command flakes' shell github:NixOS/nixpkgs/6aa7b2cef3e53e8098d6f01a7dc8f54b350f4957#git -c git --version` if Git is unavailable. The project already has a local main branch and an initial commit, created using the installed libgit2 library because the Git executable is absent. After the flake lock is generated, commit it in the Git shell:
 
 ```bash
 nix --extra-experimental-features 'nix-command flakes' shell github:NixOS/nixpkgs/6aa7b2cef3e53e8098d6f01a7dc8f54b350f4957#git
-git init -b main
 git status --short
-git add .
-git commit -m "Prepare Acer engineering workstation"
+git add flake.lock
+git commit -m "Lock workstation nixpkgs input"
 exit
 ```
 
