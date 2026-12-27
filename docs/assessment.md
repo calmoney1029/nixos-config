@@ -57,3 +57,5 @@ Reference agent alternatives include Claude Code (useful independent review if a
 - Baseline temperatures are a single sample only. No load test was conducted; compare temperatures and power at matched ambient temperature, AC mode and workload.
 
 Sources: [reference repo](https://github.com/cragone/nixos-config), [NixOS NVIDIA PRIME](https://wiki.nixos.org/wiki/NVIDIA), [NVIDIA CUDA compute capability](https://developer.nvidia.com/cuda/gpus), [Codex prompting guide](https://developers.openai.com/cookbook/examples/codex/codex_prompting_guide).
+
+The expanded Codex optimization scope is documented in [Codex-first optimization](codex-optimization.md), including measured retrieval and terminal-output reductions, scoped skills/profiles, compiler caches, browser automation, networking diagnostics, and thermal considerations. The base and optional NVIDIA toplevel derivation paths and every dev shell derivation path also evaluate using the installed channel. Actual realization is still blocked.

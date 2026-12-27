@@ -1,5 +1,6 @@
 # Install as ~/.codex/engineering.config.toml, then use codex -p engineering.
 approval_policy = "on-request"
 sandbox_mode = "workspace-write"
+tool_output_token_limit = 6000
 [sandbox_workspace_write]
 network_access = false

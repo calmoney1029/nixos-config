@@ -1,11 +1,7 @@
-# Engineering workflow
-- Begin with the nearest AGENTS.md, git status, and the project's documented build/test commands.
-- Use rg --files and rg -n with targeted patterns. Read relevant functions and tests; skip generated files, dependency trees and binary data.
-- Work in the project root with its pinned flake or dependency lock. Ask before adding a dependency or changing system configuration.
-- Preserve existing changes. Prefer small coherent patches. Do not reset, clean, push, or deploy without explicit authorization.
-- Run focused tests first, then relevant broader tests; use git diff --check and inspect the final diff. Report commands, failures and any unverified behavior.
-- Keep credentials, API tokens and private data out of logs, prompts and commits. Request approval for elevated privileges and network access.
-- For embedded/FPGA work, document board, target, clock, pin assumptions and simulator evidence; request approval before flashing hardware.
-- For simulations, record units, tolerances, seeds, inputs and reference checks. Keep generated outputs outside version control.
-- For CAD, validate dimensions, units and mesh integrity. For trading, use offline data or paper trading, chronological splits, realistic costs, and risk checks. Require explicit authorization for live orders.
-- Keep durable design decisions in project documentation; use concise test results and resume summaries for long tasks.
+# Engineering defaults
+- Read the nearest AGENTS.md and git status. Use the project lockfile and documented environment.
+- Retrieve narrowly with rg, git diff --stat, targeted line ranges, and ast-grep for syntax-aware searches. Use repo-retrieval for unfamiliar or large repos.
+- Keep command output concise. Use codex-run for verbose tests/builds; retain and inspect the full log when needed.
+- Preserve user changes. Run focused tests, relevant broader checks and git diff --check. Report actual results and uncertainty.
+- Request approval before elevated/network access, destructive actions, hardware flashing, production changes or live orders. Keep secrets out of prompts, logs and commits.
+- Record durable decisions, commands and remaining work in project docs; use concise handoffs before compaction.

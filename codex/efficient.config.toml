@@ -1,0 +1,7 @@
+# Routine searches, small edits and focused tests. Use engineering for harder tasks.
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+model_reasoning_effort = "medium"
+tool_output_token_limit = 4000
+[sandbox_workspace_write]
+network_access = false

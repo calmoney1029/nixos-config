@@ -1,0 +1,9 @@
+Warm search, NixOS module tree, LC_ALL=C, identical 16 matches per run:
+rg:    0.016 s, 0.011 s, 0.013 s (median 0.013 s)
+grep:  0.024 s, 0.021 s, 0.021 s (median 0.021 s)
+Synthetic verbose build:
+raw 450000 bytes, 10000 lines; bounded 994 bytes, 23 lines
+failure exit code 37 preserved
+Latest system derivation evaluations (not built):
+base /nix/store/4s39q8sl2za5gh9skyyx9wyy5cks8hir-nixos-system-nixos-26.11.3765.6aa7b2cef3e5.drv
+NVIDIA /nix/store/vnhx86q87kyxzcxg4szm929gvjgm3bh5-nixos-system-nixos-26.11.3765.6aa7b2cef3e5.drv

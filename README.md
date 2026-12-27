@@ -1,6 +1,6 @@
 # Codex engineering workstation
 
-Prepared for calmoney's Acer Nitro AN517-51, running NixOS 26.11 and GNOME. The original host configuration and unchanged hardware file are in host/. The new modules add tools and laptop-sized build settings. Read [the system assessment and plan](docs/assessment.md) before activation.
+Prepared for calmoney's Acer Nitro AN517-51, running NixOS 26.11 and GNOME. The original host configuration and unchanged hardware file are in host/. The new modules add tools and laptop-sized build settings. Read [the system assessment and plan](docs/assessment.md) and [Codex-first optimization](docs/codex-optimization.md) before activation.
 
 ## Baseline activation
 
@@ -54,9 +54,11 @@ If only a test was activated, reboot to the existing boot generation. Avoid dele
 codex --profile engineering
 # After the baseline system is activated:
 codex-engineering
+# For routine small tasks after installation:
+codex-efficient
 ```
 
-The installer only adds files if absent and refuses conflicting existing content. It keeps the base config and existing login intact. The engineering profile is workspace-write, on-request approval, network disabled for shell commands. Existing organization policy may restrict it further. Global AGENTS.md supplies workflow and safety expectations. For a new project, adapt codex/project-AGENTS.md into its root AGENTS.md with exact commands and constraints. Use `codex resume --last` to continue in the same project and `codex review` to review a patch. Use `codex --worktree` for isolated work after establishing Git history. Keep task summaries and permanent decisions in project docs. Use `tmux new -s engineering` for persistent terminal sessions; detach with Ctrl-b d and reattach with `tmux attach -t engineering`.
+The installer only adds files if absent and refuses conflicting existing content. It keeps the base config and existing login intact. The engineering profile is workspace-write, on-request approval, network disabled for shell commands. Existing organization policy may restrict it further. Global AGENTS.md supplies workflow and safety expectations. Three narrowly scoped skills and two profiles support selective context, tool-output budgeting, and routine-task reasoning effort. See the optimization document for retrieval, logs, compaction and caching. For a new project, adapt codex/project-AGENTS.md into its root AGENTS.md with exact commands and constraints. Use `codex resume --last` to continue in the same project and `codex review` to review a patch. Use `codex --worktree` for isolated work after establishing Git history. Keep task summaries and permanent decisions in project docs. Use `tmux new -s engineering` for persistent terminal sessions; detach with Ctrl-b d and reattach with `tmux attach -t engineering`.
 
 Example focused prompt: “Read AGENTS.md, locate the failing test using rg, make the smallest fix, run the focused suite and report the diff and remaining issues.” For independent validation use `git diff --check`, project test commands and a code review. Never paste secrets or authentication files.
 
@@ -77,6 +79,7 @@ Run from this repository using `nix develop "path:$PWD#simulation"`. From any ot
 | local-ai | CPU llama.cpp, run as a CLI with a user-selected GGUF model |
 | local-ai-cuda | CUDA llama.cpp targeted at compute capability 7.5; requires compatible NVIDIA driver and potentially large build |
 | containers | Rootless Podman CLI; host rootless user namespaces/storage/networking must be validated before real use |
+| browser | Python Playwright and pinned Chromium, isolated headless automation smoke test |
 
 For reproducible project environments, copy shells/default.nix to the project and use a small project flake with the same exact nixpkgs input, exposing the needed shell. Commit that project's flake.lock. Enable direnv per project only after reading .envrc; use `use flake` in the project .envrc and `direnv allow`. Cache results via nix-direnv. For Python dependencies unavailable in Nix, use a project-local uv environment and commit uv.lock. Nix-provided compiled Python packages should be used directly from their shell; keep separately resolved virtual environments separate. ESP32 libraries and toolchains may be fetched by PlatformIO and need project version pins.
 
