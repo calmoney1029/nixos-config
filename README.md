@@ -33,9 +33,10 @@ Review changes before committing. Use a local Git identity or your chosen GitHub
 The validation script checks the flake, builds the selected configuration without activation, and shows the closure diff. Inspect errors and package changes. Once you approve system-level changes, run in sequence, stopping after the test to verify GNOME, Wi-Fi, audio, browser, storage and Codex.
 
 ```bash
-sudo nixos-rebuild test --flake "path:$PWD#nixos"
-# Verify the session and get approval before persisting the generation.
-sudo nixos-rebuild switch --flake "path:$PWD#nixos"
+sudo nixos-rebuild test --store-path "$(readlink -f result)"
+./scripts/verify-workstation.sh
+# Verify GNOME, Wi-Fi, browser, sound and suspend/resume before persisting.
+sudo nixos-rebuild switch --store-path "$(readlink -f result)"
 sudo nix-env --list-generations --profile /nix/var/nix/profiles/system
 ```
 
@@ -111,3 +112,9 @@ Use identical model, prompt/generation sizes and repeat counts. If GPU allocatio
 - Nix store optimization deduplicates identical files; binary cache defaults remain. Preserve boot generations. Keep GNOME power profiles and default scheduler.
 - Optional: rootless Podman after validating subuid/subgid and networking; serial port dialout group only when needed; Zed if Vulkan rendering is stable; Home Manager when dotfile management grows; JupyterLab per simulation project; hardware-specific ESP-IDF and FPGA vendor tools; scheduled backups to a separate drive.
 - No system changes have been activated. The real flake build remains a prerequisite.
+
+## Post-install verification
+
+Following a successful build and closure review, use the exact built store path for both test and switch. The test activation leaves the original boot default available. Run `./scripts/verify-workstation.sh` from your normal GNOME terminal after test activation and manually verify browser connectivity, sound output, suspend/resume, and any external display. Resolve any failures before a persistent switch. The optional NVIDIA configuration requires separate validation.
+
+After the baseline smoke checks pass, install the additive Codex profile and skills with `./scripts/install-codex-profile.sh`, then run `./scripts/verify-workstation.sh --with-codex-profile`. The verifier checks installed programs, GPU driver bindings, Wi-Fi association, GNOME/audio services, swap and Codex profile discovery/login status. It reports failed checks and exits nonzero. Finally run `./scripts/measure-workstation.sh --network` and `./scripts/benchmark-output.sh` to collect post-install measurements. Compare to docs/benchmarks.txt and the system assessment. Keep both system generations and the original backup. The manual checks are important for real hardware; the verifier cannot establish actual audio output or graphical responsiveness on its own.
