@@ -49,7 +49,9 @@ fi
 for tool in git gh kitty tmux rg fd fzf jq bat micro nvim codium wl-copy \
   python3 uv gcc cmake make nixfmt nil shellcheck hyperfine direnv \
   curl wget unzip tree htop lspci lsusb sensors nvme iostat dig \
-  rtk ast-grep ctags codex-engineering codex-efficient codex-run; do
+  rtk ast-grep ctags codex-engineering codex-efficient codex-restricted codex-run \
+  zoxide starship atuin yazi btop delta difft just watchexec tokei \
+  nixd ty pdftotext pdfgrep xdg-terminal-exec; do
   if [[ ! -x "$system_path/$tool" ]]; then
     printf 'Missing installed tool: %s\n' "$tool" >&2
     failed=1
@@ -63,6 +65,9 @@ check "$system_path/ctags" --version
 check "$system_path/python3" --version
 check "$system_path/gcc" --version
 check codex --version
+check test "$(xdg-terminal-exec --print-id)" = kitty.desktop
+check test -r /etc/xdg/kitty/kitty.conf
+check test -r /etc/tmux.conf
 status=0
 "$system_path/codex-run" bash -c 'exit 37' || status=$?
 check test "$status" -eq 37
@@ -73,11 +78,13 @@ if [[ "${1:-}" == --with-codex-profile ]]; then
   for file in AGENTS.md engineering.config.toml efficient.config.toml; do
     check test -r "$codex_dir/$file"
   done
-  for name in repo-retrieval engineering-verification long-running-builds; do
+  for name in repo-retrieval engineering-verification long-running-builds code-intelligence; do
     check test -r "$skills_dir/$name/SKILL.md"
   done
-  check codex --profile engineering --strict-config login status
-  check codex --profile efficient --strict-config login status
+  for profile in engineering efficient; do
+    check codex --profile "$profile" debug prompt-input 'Profile validation' >/dev/null
+  done
+  check codex login status
 fi
 
 if [[ $failed -eq 0 ]]; then

@@ -1,0 +1,6 @@
+[Unit]
+Description=Capture local AI usage counters
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/ai-usage-snapshot

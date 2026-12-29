@@ -11,9 +11,21 @@
       config.allowUnfree = true;
       config.cudaCapabilities = [ "7.5" ];
     };
+    # Pinned upstream CLI release with background-output write fixes. Keep the
+    # original nixpkgs package available for rollback without updating NixOS.
+    antigravityUpdated = pkgs.antigravity-cli.overrideAttrs (old: {
+      version = "1.6.5";
+      src = pkgs.fetchurl {
+        url = "https://storage.googleapis.com/antigravity-public/antigravity-cli/1.6.5-6454823827144704/linux-x64/cli_linux_x64.tar.gz";
+        hash = "sha256-VP9gAE/ujyU49rc+VluRMjPwOdZDquoVyvZKB72Mraw=";
+      };
+      passthru = old.passthru // { wholeVersion = "1.6.5-6454823827144704"; };
+    });
     baseModules = [
       ./host/configuration.nix
       ./modules/desktop.nix
+      ./modules/hyprland.nix
+      ./modules/terminal.nix
       ./modules/development.nix
       ./modules/engineering.nix
       ./modules/ai.nix
@@ -24,6 +36,23 @@
       modules = baseModules ++ extraModules;
     };
   in {
+    packages.${system} = {
+      # On-demand applications, without realizing a development-shell toolchain.
+      inherit (pkgs) duckdb mold ollama-cpu ollama-vulkan vulkan-tools ccache;
+      antigravity-cli = antigravityUpdated;
+      antigravity-cli-previous = pkgs.antigravity-cli;
+      tesseract-eng = pkgs.tesseract.override { enableLanguages = [ "eng" ]; };
+      chrome = pkgs.google-chrome;
+      agent-browser = pkgs.symlinkJoin {
+        name = "agent-browser-workstation";
+        paths = [ pkgs.agent-browser ];
+        nativeBuildInputs = [ pkgs.makeWrapper ];
+        postBuild = ''
+          wrapProgram $out/bin/agent-browser \
+            --set-default AGENT_BROWSER_EXECUTABLE_PATH ${pkgs.google-chrome}/bin/google-chrome-stable
+        '';
+      };
+    };
     nixosConfigurations = {
       nixos = mkHost [];
       nixos-nvidia = mkHost [ ./modules/nvidia-optional.nix ];

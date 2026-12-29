@@ -1,0 +1,27 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 30,
+  "spacing": 6,
+  "modules-left": ["custom/launcher", "clock"],
+  "modules-center": ["hyprland/workspaces"],
+  "modules-right": ["cpu", "memory", "temperature", "power-profiles-daemon", "network", "bluetooth", "pulseaudio", "battery", "tray"],
+  "custom/launcher": {"format": "󱄅", "tooltip-format": "Launch app (Right Alt + R)", "on-click": "fuzzel --config=/etc/xdg/fuzzel/hyprland.ini"},
+  "clock": {"format": "{:%I:%M %p}", "tooltip-format": "<tt>{calendar}</tt>", "interval": 60},
+  "hyprland/workspaces": {
+    "format": "{icon}",
+    "format-icons": {"1": "A", "2": "S", "3": "D", "4": "F", "5": "G"},
+    "persistent-workspaces": {"*": 5},
+    "sort-by-number": true,
+    "on-click": "activate"
+  },
+  "cpu": {"format": "CPU {usage}%", "interval": 5, "on-click": "kitty btop"},
+  "memory": {"format": "RAM {percentage}%", "interval": 5, "on-click": "kitty btop"},
+  "temperature": {"hwmon-name": "coretemp", "input-filename": "temp1_input", "format": "{temperatureC}°C", "warning-threshold": 75, "critical-threshold": 85, "interval": 5, "on-click": "kitty btop"},
+  "power-profiles-daemon": {"format": "{icon}", "format-icons": {"performance": "󰓅", "balanced": "󰾅", "power-saver": "󰌪"}},
+  "network": {"format-wifi": "󰤨 {signalStrength}%", "format-ethernet": "󰈀", "format-disconnected": "󰤭", "tooltip-format-wifi": "{essid}", "on-click": "nm-connection-editor", "interval": 10},
+  "bluetooth": {"format": "󰂯", "format-disabled": "󰂲", "format-off": "󰂲", "format-connected": "󰂯 {num_connections}", "on-click": "blueman-manager"},
+  "pulseaudio": {"format": "{icon} {volume}%", "format-muted": "󰝟 muted", "format-icons": {"default": ["󰕿", "󰖀", "󰕾"]}, "scroll-step": 5, "on-click": "pavucontrol"},
+  "battery": {"format": "{icon} {capacity}%", "format-charging": "󰂄 {capacity}%", "format-icons": ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"], "states": {"warning": 20, "critical": 10}, "interval": 30},
+  "tray": {"spacing": 8}
+}

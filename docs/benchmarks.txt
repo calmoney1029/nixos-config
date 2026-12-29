@@ -7,3 +7,32 @@ failure exit code 37 preserved
 Latest system derivation evaluations (not built):
 base /nix/store/4s39q8sl2za5gh9skyyx9wyy5cks8hir-nixos-system-nixos-26.11.3765.6aa7b2cef3e5.drv
 NVIDIA /nix/store/vnhx86q87kyxzcxg4szm929gvjgm3bh5-nixos-system-nixos-26.11.3765.6aa7b2cef3e5.drv
+
+2026-12-27 pre-activation review:
+Built and independently re-evaluated baseline:
+  /nix/store/gaiy52lmb80c5rd4d56drgc2ifds2yzf-nixos-system-nixos-26.11.20261227.6aa7b2c
+Running and boot-default baseline:
+  /nix/store/jnss3vv33dkzs1mh63b7v08dmhbpv1ql-nixos-system-nixos-26.11.3765.6aa7b2cef3e5
+Closure diff reviewed: 7.3 GiB running, 9.4 GiB built. Kernel and initrd identical.
+All expected executable paths present; Git, RTK, ast-grep, Ctags, Python, GCC and hyperfine started successfully.
+Original configuration and hardware configuration match /etc/nixos; backup SHA256SUMS passed.
+Memory: 15 GiB total, 12 GiB available; no active swap before activation.
+Root filesystem: 432 GiB available. CPU temperature 85 C during initial sample, 58 C on later check.
+Synthetic output: 450000 bytes / 10000 lines to 994 bytes / 23 lines (99.78% reduction); failure status 37 preserved.
+Small repository discovery (33 files each, 5 warm runs): rg 4.0 ms, find 2.4 ms. Both below hyperfine's 5 ms accuracy warning; no reliable speed ranking.
+Codex CLI 0.180.0: installed engineering and efficient profiles, global AGENTS.md and three skills; file copies match and login status reports ChatGPT.
+Verifier updated to use local profile prompt inspection and separate login status because the CLI rejects profile and strict-config flags on login.
+Both installed profiles loaded successfully in the user's real Codex environment; the existing ChatGPT login still works.
+Test activation explicitly approved. Attempted sudo -n nixos-rebuild test --store-path with the built path; sudo requires an interactive password, so activation remains pending.
+Run in a GNOME terminal:
+  sudo nixos-rebuild test --store-path /nix/store/gaiy52lmb80c5rd4d56drgc2ifds2yzf-nixos-system-nixos-26.11.20261227.6aa7b2c
+  ./scripts/verify-workstation.sh --with-codex-profile
+  ./scripts/measure-workstation.sh --network
+  ./scripts/benchmark-output.sh
+Pending: actual test activation, GNOME smoke checks, post-activation measurements and explicit approval for persistent switch.
+
+2026-12-27 phase two review (previous baseline confirmed installed):
+  Running: /nix/store/gaiy52lmb80c5rd4d56drgc2ifds2yzf-nixos-system-nixos-26.11.20261227.6aa7b2c
+  Built:   /nix/store/1dj5m5wzhln80q0faawqlkja7qq5ps8r-nixos-system-nixos-26.11.20261227.6aa7b2c
+Pinned flake check and build passed, closure growth ~400.5 MiB. The user selected manual activation; no new test/boot/switch performed.
+See docs/workstation-phase2.md for terminal CPU/RSS/time, active CLI sandbox tests, both actual Codex token trials, retrieval and document benchmarks, Serena native Pyright repair and activation/rollback.

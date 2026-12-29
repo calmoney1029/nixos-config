@@ -12,6 +12,7 @@
 
   # Use the systemd-boot EFI boot loader.
   boot.loader.systemd-boot.enable = true;
+  boot.loader.timeout = 2;
   boot.loader.efi.canTouchEfiVariables = true;
 
   networking.hostName = "nixos"; # Define your hostname.
@@ -80,8 +81,8 @@
     ];
   };
 
-  # Install firefox.
-  programs.firefox.enable = true;
+  # Chrome is installed through the workstation user profile.
+  programs.firefox.enable = false;
 
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;

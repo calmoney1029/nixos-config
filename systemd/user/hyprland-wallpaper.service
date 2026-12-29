@@ -1,0 +1,11 @@
+[Unit]
+Description=Static Planetfall desktop wallpaper
+PartOf=hyprland-session.target
+
+[Service]
+ExecStart=%h/.local/share/planetfall/swaybg/bin/swaybg -i %h/Pictures/Wallpapers/planetfall.png -m fill
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=hyprland-session.target

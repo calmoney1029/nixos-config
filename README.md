@@ -1,10 +1,63 @@
-# Codex engineering workstation
+# NixOS engineering workstation
 
-Prepared for calmoney's Acer Nitro AN517-51, running NixOS 26.11 and GNOME. The original host configuration and unchanged hardware file are in host/. The new modules add tools and laptop-sized build settings. Read [the system assessment and plan](docs/assessment.md) and [Codex-first optimization](docs/codex-optimization.md) before activation.
+Personal NixOS configuration for an Acer Nitro AN517-51 laptop. The system uses
+a pinned NixOS 26.11 flake, Hyprland as the daily desktop, GNOME as a fallback,
+Kitty and tmux, engineering development shells, and a three-AI workflow.
 
-## Baseline activation
+The current system configuration is installed and has survived a reboot.
+The repository contains the host configuration, reusable modules, user-service
+definitions, Codex workflow instructions, wallpaper, and reproducible tooling.
+The historical setup and measurements are documented below.
 
-The current generation stays available in the systemd-boot menu. The original configuration backup is in ~/Projects/codex-workstation-backups/original-sNrtw1. Keep that directory private, and verify its SHA256SUMS from within the backup directory.
+![Planetfall wallpaper](assets/wallpapers/planetfall.png)
+
+## Configuration layout
+
+| Path | Purpose |
+| --- | --- |
+| `flake.nix`, `flake.lock` | Pinned system, tools, and development environments |
+| `host/` | Laptop-specific configuration and hardware |
+| `modules/` | Desktop, performance, engineering, and AI configuration |
+| `shells/` | Reproducible project development environments |
+| `codex/` | Global engineering instructions, profiles, and skills |
+| `scripts/` | Verification, AI routing, usage monitoring, and benchmarks |
+| `systemd/user/` | Ollama, daily AI usage snapshots, and wallpaper |
+| `assets/` | Personal desktop artwork |
+| `docs/` | Setup, decisions, measurements, and rollback instructions |
+
+## Current setup
+
+- [Hyprland desktop, shortcuts and wallpaper](docs/hyprland.md)
+- [Workstation optimization and recovery](docs/workstation-phase4.md)
+- [Three-AI routing, benchmarks and usage monitoring](docs/ai-delegation.md)
+- [Chrome and agent-browser setup](docs/browser.md)
+- [Development tools and Codex workflow](docs/codex-optimization.md)
+- [Phase two measurements](docs/workstation-phase2.md) and [phase three measurements](docs/workstation-phase3.md)
+
+The original configuration was informed by [cragone/nixos-config](https://github.com/cragone/nixos-config).
+This repository is tailored to this laptop's specific hardware and workflow.
+
+## Build and restore
+
+The checked-in lock pins the Nixpkgs revision. Clone this repository into
+`~/Projects/codex-workstation` to retain the documented local paths. On another
+machine, review `host/hardware-configuration.nix` before building. The system is
+private because it includes this laptop's device identifiers and setup details.
+
+```bash
+cd ~/Projects/codex-workstation
+nix flake check "path:$PWD" --no-build --no-update-lock-file
+./scripts/validate.sh nixos
+```
+
+The build does not activate the configuration. Review closure differences and
+retain earlier generations before approving boot or switch. The current
+system has been independently checked using the commands in
+[workstation phase four](docs/workstation-phase4.md).
+
+## Historical baseline activation and rollback
+
+These are the original baseline setup steps and rollback instructions. The flake lock is now committed, Git is installed, and the system is already active. The original configuration backup remains outside this repository. Keep it private and verify its SHA256SUMS before recovery.
 
 From your normal terminal with network and Nix daemon access:
 
@@ -53,13 +106,15 @@ If only a test was activated, reboot to the existing boot generation. Avoid dele
 ```bash
 ./scripts/install-codex-profile.sh
 codex --profile engineering
-# After the baseline system is activated:
+# After the phase two system is activated:
 codex-engineering
 # For routine small tasks after installation:
 codex-efficient
+# For an unfamiliar repository:
+codex-restricted
 ```
 
-The installer only adds files if absent and refuses conflicting existing content. It keeps the base config and existing login intact. The engineering profile is workspace-write, on-request approval, network disabled for shell commands. Existing organization policy may restrict it further. Global AGENTS.md supplies workflow and safety expectations. Three narrowly scoped skills and two profiles support selective context, tool-output budgeting, and routine-task reasoning effort. See the optimization document for retrieval, logs, compaction and caching. For a new project, adapt codex/project-AGENTS.md into its root AGENTS.md with exact commands and constraints. Use `codex resume --last` to continue in the same project and `codex review` to review a patch. Use `codex --worktree` for isolated work after establishing Git history. Keep task summaries and permanent decisions in project docs. Use `tmux new -s engineering` for persistent terminal sessions; detach with Ctrl-b d and reattach with `tmux attach -t engineering`.
+The installer only adds files if absent and refuses conflicting existing content. It keeps the base config and existing login intact. The engineering profile is workspace-write, on-request approval, network disabled for shell commands. Existing organization policy may restrict it further. Global AGENTS.md supplies workflow and safety expectations. Four narrowly scoped skills and two profiles support selective context, tool-output budgeting, and routine-task reasoning effort. The phase two wrappers explicitly request full access and never-ask approval for the engineering and efficient profiles, while codex-restricted requests read-only and on-request approval. Plain Codex uses the existing full-access default configuration. See the optimization document for retrieval, logs, compaction and caching. For a new project, adapt codex/project-AGENTS.md into its root AGENTS.md with exact commands and constraints. Use `codex resume --last` to continue in the same project and `codex review` to review a patch. Use `codex --worktree` for isolated work after establishing Git history. Keep task summaries and permanent decisions in project docs. Use `tmux new -s engineering` for persistent terminal sessions; detach with Ctrl-b d and reattach with `tmux attach -t engineering`.
 
 Example focused prompt: “Read AGENTS.md, locate the failing test using rg, make the smallest fix, run the focused suite and report the diff and remaining issues.” For independent validation use `git diff --check`, project test commands and a code review. Never paste secrets or authentication files.
 
@@ -103,15 +158,15 @@ nix develop "path:$PWD#local-ai-cuda"
 llama-bench -m /path/to/model.gguf -t 4 -p 128 -n 64 -ngl 99
 ```
 
-Use identical model, prompt/generation sizes and repeat counts. If GPU allocation fails, use fewer offloaded layers and a smaller model. Measure temperature, power, VRAM and tokens/sec. CUDA toolkit support and driver versions must match the built package; nvidia-smi reports the driver's supported CUDA API version. No local inference server is enabled. Stop if sustained temperatures or instability warrant investigation.
+Use identical model, prompt/generation sizes and repeat counts. If GPU allocation fails, use fewer offloaded layers and a smaller model. Measure temperature, power, VRAM and tokens/sec. CUDA toolkit support and driver versions must match the built package; nvidia-smi reports the driver's supported CUDA API version. The optional CUDA experiment is distinct from the installed Ollama Vulkan user worker, which is documented in phase four. Stop if sustained temperatures or instability warrant investigation.
 
 ## Performance checks and optional improvements
 
-- Compare memory availability, zram utilization and rebuild duration before/after. The package build cap is two concurrent jobs, four cores per job. Adjust based on RAM and thermals.
+- Compare memory availability, zram utilization and rebuild duration before/after. The package build cap is one concurrent job, four cores per job. Adjust based on RAM and thermals.
 - Record `free -h`, `swapon --show`, `sensors`, `df -h`, and `systemctl status fstrim.timer`. Compare search timings with `hyperfine 'rg --files' 'find . -type f'` on a fixed representative repo, respecting differing ignore behavior.
 - Nix store optimization deduplicates identical files; binary cache defaults remain. Preserve boot generations. Keep GNOME power profiles and default scheduler.
 - Optional: rootless Podman after validating subuid/subgid and networking; serial port dialout group only when needed; Zed if Vulkan rendering is stable; Home Manager when dotfile management grows; JupyterLab per simulation project; hardware-specific ESP-IDF and FPGA vendor tools; scheduled backups to a separate drive.
-- No system changes have been activated. The real flake build remains a prerequisite.
+- Build and validate any future configuration change before activation.
 
 ## Post-install verification
 

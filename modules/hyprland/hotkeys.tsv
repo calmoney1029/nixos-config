@@ -1,0 +1,56 @@
+8	F1	exec_cmd	Right Alt + F1	Open this shortcut guide
+8	T	exec_cmd	Right Alt + T	Open Kitty terminal
+64	T	exec_cmd	Super + T	Open Kitty terminal
+9	T	exec_cmd	Right Alt + Shift + T	Open terminal in current directory
+8	B	exec_cmd	Right Alt + B	Open Chrome
+8	W	exec_cmd	Right Alt + W	Open Chrome
+9	B	exec_cmd	Right Alt + Shift + B	Open new Chrome window
+8	E	exec_cmd	Right Alt + E	Open file manager
+8	R	exec_cmd	Right Alt + R	Open application launcher
+8	C	exec_cmd	Right Alt + C	Open or attach Codex tmux session
+8	U	exec_cmd	Right Alt + U	Open Btop resource monitor
+8	I	exec_cmd	Right Alt + I	Recall last notification
+9	Q	close	Right Alt + Shift + Q	Close focused window
+8	H	focus	Right Alt + H	Focus window left
+8	J	focus	Right Alt + J	Focus window down
+8	K	focus	Right Alt + K	Focus window up
+8	L	focus	Right Alt + L	Focus window right
+9	H	move	Right Alt + Shift + H	Move window left
+9	J	move	Right Alt + Shift + J	Move window down
+9	K	move	Right Alt + Shift + K	Move window up
+9	L	move	Right Alt + Shift + L	Move window right
+8	A	focus	Right Alt + A	Switch to workspace 1
+8	S	focus	Right Alt + S	Switch to workspace 2
+8	D	focus	Right Alt + D	Switch to workspace 3
+8	F	focus	Right Alt + F	Switch to workspace 4
+8	G	focus	Right Alt + G	Switch to workspace 5
+8	Left	callback	Right Alt + Left	Switch to previous workspace
+8	Right	callback	Right Alt + Right	Switch to next workspace
+8	equal	callback	Right Alt + =	Add workspace
+8	minus	callback	Right Alt + -	Delete extra workspace
+9	A	move	Right Alt + Shift + A	Move window to workspace 1
+9	S	move	Right Alt + Shift + S	Move window to workspace 2
+9	D	move	Right Alt + Shift + D	Move window to workspace 3
+9	F	move	Right Alt + Shift + F	Move window to workspace 4
+9	G	move	Right Alt + Shift + G	Move window to workspace 5
+8	Space	float	Right Alt + Space	Toggle floating window
+8	Tab	pin	Right Alt + Tab	Toggle pinned window
+8	Return	fullscreen	Right Alt + Enter	Toggle maximize
+8	M	cycle_next	Right Alt + M	Cycle to next window
+8	N	cycle_next	Right Alt + N	Cycle to previous window
+8	O	resize	Right Alt + O	Shrink window width
+8	P	resize	Right Alt + P	Expand window width
+9	O	resize	Right Alt + Shift + O	Shrink window height
+9	P	resize	Right Alt + Shift + P	Expand window height
+9	L	exec_cmd	Left Alt + Shift + L	Lock screen
+9	Escape	exec_cmd	Right Alt + Shift + Escape	Open session exit menu
+0	XF86AudioRaiseVolume	exec_cmd	Volume Up	Raise volume
+0	XF86AudioLowerVolume	exec_cmd	Volume Down	Lower volume
+0	XF86AudioMute	exec_cmd	Volume Mute	Mute or unmute
+0	XF86AudioMicMute	exec_cmd	Microphone Mute	Mute or unmute microphone
+0	XF86MonBrightnessUp	exec_cmd	Brightness Up	Raise display brightness
+0	XF86MonBrightnessDown	exec_cmd	Brightness Down	Lower display brightness
+1	XF86AudioRaiseVolume	exec_cmd	Shift + Volume Up	Raise display brightness
+1	XF86AudioLowerVolume	exec_cmd	Shift + Volume Down	Lower display brightness
+12	S	exec_cmd	Ctrl + Alt + S	Copy selected screen region as image
+13	S	exec_cmd	Ctrl + Alt + Shift + S	Copy recognized text from screen region

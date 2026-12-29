@@ -6,10 +6,13 @@
     ast-grep
     universal-ctags
     (writeShellScriptBin "codex-engineering" ''
-      exec codex --profile engineering --sandbox workspace-write --ask-for-approval on-request "$@"
+      exec codex --profile engineering --sandbox danger-full-access --ask-for-approval never "$@"
     '')
     (writeShellScriptBin "codex-efficient" ''
-      exec codex --profile efficient --sandbox workspace-write --ask-for-approval on-request "$@"
+      exec codex --profile efficient --sandbox danger-full-access --ask-for-approval never "$@"
+    '')
+    (writeShellScriptBin "codex-restricted" ''
+      exec codex --sandbox read-only --ask-for-approval on-request "$@"
     '')
     (writeShellApplication {
       name = "codex-run";

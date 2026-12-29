@@ -10,7 +10,7 @@ nix-instantiate --eval --strict -E '
     source = /nix/var/nix/profiles/per-user/root/channels/nixos;
     pkgs = import source { config.allowUnfree = true; config.cudaCapabilities = [ "7.5" ]; };
     modules = [
-      ./host/configuration.nix ./modules/desktop.nix ./modules/development.nix
+      ./host/configuration.nix ./modules/desktop.nix ./modules/hyprland.nix ./modules/terminal.nix ./modules/development.nix
       ./modules/engineering.nix ./modules/ai.nix ./modules/performance.nix
     ];
     host = extra: (import (source + "/nixos/lib/eval-config.nix") {
@@ -19,6 +19,7 @@ nix-instantiate --eval --strict -E '
     check = c: {
       stateVersion = c.system.stateVersion;
       gnome = c.services.desktopManager.gnome.enable;
+      hyprland = c.programs.hyprland.enable;
       networkManager = c.networking.networkmanager.enable;
       failedAssertions = map (a: a.message) (builtins.filter (a: !a.assertion) c.assertions);
       warnings = c.warnings;
