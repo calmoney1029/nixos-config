@@ -35,6 +35,7 @@ The historical setup and measurements are documented below.
 - [Phase two measurements](docs/workstation-phase2.md) and [phase three measurements](docs/workstation-phase3.md)
 
 The original configuration was informed by [cragone/nixos-config](https://github.com/cragone/nixos-config).
+See [my note to cragone about the workstation improvements](README-for-cragone.md).
 This repository is tailored to this laptop's specific hardware and workflow.
 
 ## Build and restore
