@@ -2,19 +2,18 @@
 
 Use Google Chrome for the user's desktop browser and `agent-browser` for AI automation. The agent CLI uses the same pinned Chrome executable in its own headless browser session. Accessibility snapshots and element references help agents interact with pages using compact text output.
 
-## User installation
+## Installation
 
-After approval for network downloads, run from the repository:
+Chrome and agent-browser are declared in the workstation flake. After the approved NixOS build and activation, verify the browser defaults:
 
 ```bash
-nix profile add "path:$PWD#chrome" "path:$PWD#agent-browser"
 xdg-settings set default-web-browser google-chrome.desktop
 xdg-mime default google-chrome.desktop x-scheme-handler/http x-scheme-handler/https text/html
 xdg-settings get default-web-browser
 agent-browser --version
 ```
 
-The user profile installation requires no NixOS activation. The existing `browser` development shell remains available for reproducible Python Playwright tests.
+The `browser` development shell remains available for reproducible Python Playwright tests.
 
 ## AI browsing
 

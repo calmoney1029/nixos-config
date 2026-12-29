@@ -1,4 +1,5 @@
 # Engineering defaults
+- On this NixOS workstation, declare permanent applications and tools in `~/Projects/codex-workstation/flake.nix` or its NixOS modules. Use pinned development shells for temporary and project-specific dependencies.
 - Read the nearest AGENTS.md and git status. Use the project lockfile and documented environment.
 - Retrieve narrowly with rg, git diff --stat, targeted line ranges, and ast-grep for syntax-aware searches. Use repo-retrieval for unfamiliar or large repos.
 - Keep command output concise. Use codex-run for verbose tests/builds; retain and inspect the full log when needed.

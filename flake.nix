@@ -33,12 +33,23 @@
     ];
     mkHost = extraModules: nixpkgs.lib.nixosSystem {
       inherit system;
-      modules = baseModules ++ extraModules;
+      modules = baseModules ++ [
+        {
+          # Permanent laptop applications, including the selected local AI tools.
+          environment.systemPackages = with self.packages.${system}; [
+            chrome agent-browser antigravity-cli ollama-cpu ollama-vulkan-command
+          ];
+        }
+      ] ++ extraModules;
     };
   in {
     packages.${system} = {
       # On-demand applications, without realizing a development-shell toolchain.
       inherit (pkgs) duckdb mold ollama-cpu ollama-vulkan vulkan-tools ccache;
+      # Keep both inference backends available under distinct command names.
+      ollama-vulkan-command = pkgs.writeShellScriptBin "ollama-vulkan" ''
+        exec ${pkgs.ollama-vulkan}/bin/ollama "$@"
+      '';
       antigravity-cli = antigravityUpdated;
       antigravity-cli-previous = pkgs.antigravity-cli;
       tesseract-eng = pkgs.tesseract.override { enableLanguages = [ "eng" ]; };

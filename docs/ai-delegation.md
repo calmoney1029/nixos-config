@@ -14,7 +14,9 @@ Codex remains responsible for task decomposition, acceptance criteria, reviewing
 
 Use deterministic tools for searches and measurements. Give workers the smallest relevant input, explicit scope, acceptance criteria and a short expected result. For edits, use a worker-specific worktree on a separate branch and review the resulting diff before merging. Keep repository secrets, credentials and production operations outside worker assignments. Cloud delegation sends the task and potentially relevant repository content to Google.
 
-## Installation
+## Historical user-profile installation
+
+The following records the initial rollout. Permanent package declarations now live in `flake.nix`; see the README for the migration.
 
 The pinned nixpkgs revision `6aa7b2cef3e53e8098d6f01a7dc8f54b350f4957` resolved `ollama-cpu` 0.40.17, `antigravity-cli` 1.5.13 (`agy`) and `antigravity-acp` 1.4.1. The first two built and installed successfully. The CLI is sufficient for the initial manager.
 

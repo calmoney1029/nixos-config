@@ -38,12 +38,46 @@ The original configuration was informed by [cragone/nixos-config](https://github
 See [my note to cragone about the workstation improvements](README-for-cragone.md).
 This repository is tailored to this laptop's specific hardware and workflow.
 
+## Package management
+
+Declare permanent applications and workstation tools in the NixOS configuration.
+Use a pinned development shell (for example `nix develop .#systems`) for
+project-specific or temporary tools. Avoid adding persistent user-profile
+packages for everyday applications. The laptop flake declares Chrome,
+agent-browser, Antigravity CLI, and both installed Ollama backends. The current
+standalone Codex installation is retained until its installed version can be
+reproduced without downgrading it.
+
+When migrating the existing user profiles, build and review the system closure
+first. After approved activation, verify the system binaries for Chrome,
+agent-browser, `agy`, `ollama` and `ollama-vulkan`. Update the existing Ollama
+user service and Vulkan drop-in to use `/run/current-system/sw/bin/ollama` and
+`/run/current-system/sw/bin/ollama-vulkan` respectively, reload the user daemon
+and verify the inference service. Only then remove the duplicate packages from
+the default Nix profile and the separate Ollama Vulkan profile. Preserve the
+existing user data, credentials and rollback generations.
+
+Migration validation on 2026-12-28 passed offline `nix flake check --no-build`
+with the existing lock and an offline build of
+`nixosConfigurations.nixos.config.system.build.toplevel`. The closure diff
+confirmed the intended application versions and their dependencies. The test
+activation and persistent switch passed with administrator approval. Chrome and
+agent-browser passed a named-session browser smoke test, all five commands
+resolved to the new system profile, and Ollama returned `OK` using 100% GPU
+inference after its user service was updated. The default and Vulkan user
+profiles are now empty; previous NixOS and user-profile generations were kept.
+For rollback to a system generation before this migration, first restore the
+previous default and Vulkan user-profile generations using `nix profile rollback`
+and `nix profile rollback --profile ~/.local/state/nix/profiles/ollama-vulkan`,
+then restore the former Ollama service paths from Git before reloading the user
+daemon.
+
 ## Build and restore
 
 The checked-in lock pins the Nixpkgs revision. Clone this repository into
 `~/Projects/codex-workstation` to retain the documented local paths. On another
-machine, review `host/hardware-configuration.nix` before building. The system is
-private because it includes this laptop's device identifiers and setup details.
+machine, review `host/hardware-configuration.nix` before building. The public
+repository includes laptop-specific hardware configuration.
 
 ```bash
 cd ~/Projects/codex-workstation

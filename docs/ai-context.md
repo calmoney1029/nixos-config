@@ -2,7 +2,7 @@
 
 ## Scope and navigation
 
-- Pinned NixOS 26.11, user-profile tooling; system activation and NVIDIA changes require approval. Read AGENTS.md before edits. Preserve existing dirty changes; use a clean linked worktree or a sanitized source snapshot for cloud workers.
+- Pinned NixOS 26.11, permanent packages declared in the workstation flake and temporary dependencies in dev shells; system activation and NVIDIA changes require approval. Read AGENTS.md before edits. Preserve existing dirty changes; use a clean linked worktree or a sanitized source snapshot for cloud workers.
 - `scripts/ai-task.py` dispatches Ollama and Antigravity using protocol v1 from `scripts/ai_protocol.py`. It handles result status, model selection, cancellation, scoped resume and usage telemetry.
 - `scripts/ai_capacity.py` and `ai-capacity` query Google quota with zero model tokens, read exact local Codex rate-limit observations, and recommend measured task tiers. Cloud dispatch and detached wake defer when observed relevant quota is exhausted. `scripts/configure-antigravity-sandbox.py` installs read-only Nix runtime permission rules; the sandbox launch and containment probe passed on this host.
 - `scripts/ai-work.py` is the independent worktree/check/repair runner. `scripts/ai-wake.py` supervises detached batches and one exact-session Codex wake. Completion markers and usage records are private local data; never upload real session history, credentials or raw logs.

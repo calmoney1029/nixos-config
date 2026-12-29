@@ -81,7 +81,7 @@
     ];
   };
 
-  # Chrome is installed through the workstation user profile.
+  # Chrome is declared in the workstation flake.
   programs.firefox.enable = false;
 
   # Allow unfree packages
