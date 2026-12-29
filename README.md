@@ -143,6 +143,8 @@ If only a test was activated, reboot to the existing boot generation. Avoid dele
 codex --profile engineering
 # After the phase two system is activated:
 codex-engineering
+# Restore Superpowers and Context7 for the signed-in user (requires network access):
+codex-install-plugins
 # For routine small tasks after installation:
 codex-efficient
 # For an unfamiliar repository:

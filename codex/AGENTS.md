@@ -14,3 +14,4 @@
 - Apply the ai-delegation skill by default across projects. Codex manages tasks, handles critical decisions, independently verifies results and integrates changes.
 - Use Ollama for suitable bounded text tasks and Antigravity for substantial engineering tasks when cloud access and the workspace scope are authorized. Use deterministic tools and direct Codex work for small tasks where delegation overhead outweighs its benefit.
 - Follow project-specific instructions, quota checks and existing network/approval requirements. Send only authorized, sanitized context to cloud workers. Use separate worktrees for delegated edits and review their results before integration.
+- Check Codex quota locally before substantial work and between milestones. At 10% or less in either active quota window, hand off authorized engineering to detached Antigravity jobs using the ai-delegation skill, then resume Codex review after the quota resets.

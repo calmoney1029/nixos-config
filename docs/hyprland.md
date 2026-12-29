@@ -101,3 +101,11 @@ already running, start it using `systemctl --user start hyprland-wallpaper.servi
 The recorded image and unit were copied from the working local setup, and the
 pinned swaybg output and unit validation matched. No running session changes
 were made during repository preparation.
+
+## TPM-backed sign-in PIN
+
+The workstation pins pinpam v0.0.5 to its exact source revision in `flake.lock`. The graphical GDM and Hyprlock PAM stacks check the Unix password first, then try the same input as a TPM-backed PIN. The console, sudo and Polkit continue using their existing PAM services. The PIN policy accepts four to eight digits and locks the PIN after five failed attempts. A dedicated group grants only the setgid `pinutil` wrapper access to `/dev/tpmrm0`.
+
+After building, reviewing the closure diff and receiving approval to activate, enroll the PIN privately in a terminal using `/run/wrappers/bin/pinutil setup calmoney`. Verify it with `/run/wrappers/bin/pinutil test calmoney`. Test Hyprlock first, then GDM with both the PIN and password. PIN login may prompt separately for the GNOME login keyring password. To delete a locked PIN, an administrator can run `sudo /run/wrappers/bin/pinutil delete calmoney` and enroll again. Retain the prior system generation for rollback. Do not record the PIN in configuration, logs or shell arguments.
+
+On 2026-12-29, the system build and closure review passed (`/tmp/codex-run.Oq1bvFaU/output.log`, followed by the four-digit policy rebuild in `/tmp/codex-run.0kc04VGG/output.log`). The new PIN was enrolled on the physical TPM with the administrator present. `pamtester hyprlock calmoney authenticate acct_mgmt` and `sudo pamtester gdm-password calmoney authenticate acct_mgmt` succeeded with the PIN, and the latter also succeeded with the account password. The candidate was switched into the system profile; `pinutil status calmoney` reported zero failed attempts out of five. Actual greeter and lock-screen UI entry remain to be confirmed during normal use.

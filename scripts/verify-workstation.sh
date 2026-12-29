@@ -49,7 +49,7 @@ fi
 for tool in git gh kitty tmux rg fd fzf jq bat micro nvim codium wl-copy \
   python3 uv gcc cmake make nixfmt nil shellcheck hyperfine direnv \
   curl wget unzip tree htop lspci lsusb sensors nvme iostat dig \
-  rtk ast-grep ctags codex-engineering codex-efficient codex-restricted codex-run \
+  rtk ast-grep ctags codex-engineering codex-efficient codex-restricted codex-run codex-install-plugins \
   zoxide starship atuin yazi btop delta difft just watchexec tokei \
   nixd ty pdftotext pdfgrep xdg-terminal-exec; do
   if [[ ! -x "$system_path/$tool" ]]; then

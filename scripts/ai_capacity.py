@@ -11,6 +11,8 @@ import time
 import urllib.request
 import uuid
 
+CODEX_RESERVE_PERCENT = 10
+
 MODELS = {"bounded": "gemini-helium-medium", "complex": "gemini-helium-high"}
 
 
@@ -138,15 +140,19 @@ def codex_exhausted(observation, now=None):
     return codex_reset_delay(observation, now) > 0
 
 
-def codex_reset_delay(observation, now=None):
+def codex_reset_delay(observation, now=None, *, reserve_percent=0):
     if observation.get("status") != "observed":
         return 0
     now = now or datetime.datetime.now(datetime.timezone.utc)
     try:
         return max([0, *((datetime.datetime.fromisoformat(window["resets_at"])-now).total_seconds()
-                        for window in observation["windows"] if window["remaining_percent"] <= 0)])
+                        for window in observation["windows"] if window["remaining_percent"] <= reserve_percent)])
     except (KeyError, TypeError, ValueError):
         return 0
+
+
+def codex_handoff(observation, now=None):
+    return codex_reset_delay(observation, now, reserve_percent=CODEX_RESERVE_PERCENT) > 0
 
 
 def ollama_capacity():

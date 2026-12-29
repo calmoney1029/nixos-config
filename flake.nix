@@ -4,7 +4,12 @@
   # Exact revision from the installed NixOS 26.11 channel.
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/6aa7b2cef3e53e8098d6f01a7dc8f54b350f4957";
 
-  outputs = { self, nixpkgs }: let
+  inputs.pinpam = {
+    url = "github:RazeLighter777/pinpam/f9e0fb2ec60af5ee6b76413bdcad421aefa202f4";
+    flake = false;
+  };
+
+  outputs = { self, nixpkgs, pinpam }: let
     system = "x86_64-linux";
     pkgs = import nixpkgs {
       inherit system;
@@ -35,15 +40,17 @@
       inherit system;
       modules = baseModules ++ [
         {
+          _module.args.pinpamSource = pinpam;
           # Permanent laptop applications, including the selected local AI tools.
           environment.systemPackages = with self.packages.${system}; [
-            chrome agent-browser antigravity-cli ollama-cpu ollama-vulkan-command
+            chrome agent-browser antigravity-cli ollama-cpu ollama-vulkan-command desktop-pet
           ];
         }
       ] ++ extraModules;
     };
   in {
     packages.${system} = {
+      desktop-pet = pkgs.callPackage ./apps/desktop-pet {};
       # On-demand applications, without realizing a development-shell toolchain.
       inherit (pkgs) duckdb mold ollama-cpu ollama-vulkan vulkan-tools ccache;
       # Keep both inference backends available under distinct command names.

@@ -16,9 +16,27 @@
         "type": "github"
       }
     },
+    "pinpam": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1780858283,
+        "narHash": "sha256-5w4g+6ZG8bRehseLB7AiC4TbtLEEdeIznl5Jkfg1hpc=",
+        "owner": "RazeLighter777",
+        "repo": "pinpam",
+        "rev": "f9e0fb2ec60af5ee6b76413bdcad421aefa202f4",
+        "type": "github"
+      },
+      "original": {
+        "owner": "RazeLighter777",
+        "repo": "pinpam",
+        "rev": "f9e0fb2ec60af5ee6b76413bdcad421aefa202f4",
+        "type": "github"
+      }
+    },
     "root": {
       "inputs": {
-        "nixpkgs": "nixpkgs"
+        "nixpkgs": "nixpkgs",
+        "pinpam": "pinpam"
       }
     }
   },

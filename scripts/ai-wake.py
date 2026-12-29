@@ -281,11 +281,17 @@ def wake(batch, config, results):
     session_id = config["session_id"]
     if (batch / "wake.claim").exists():
         return {"status": "wake_uncertain", "reason": "Wake already claimed; refusing a duplicate inferred turn"}
-    quota = capacity.codex_capacity(session_id)
-    delay = capacity.codex_reset_delay(quota)
-    if delay > 0 and delay <= config.get("quota_wait", 0):
+    reserve = capacity.CODEX_RESERVE_PERCENT if config.get("handoff") else 0
+    quota_deadline = time.monotonic() + config.get("quota_wait", 0)
+    while True:
+        quota = capacity.codex_capacity(session_id)
+        delay = capacity.codex_reset_delay(quota, reserve_percent=reserve)
+        if delay <= 0:
+            break
+        if delay > quota_deadline - time.monotonic():
+            return {"status": "wake_quota_blocked", "reason": "Observed Codex allowance at or below review reserve; batch results remain available", "quota": quota}
         atomic_json(batch / "status.json", {"status": "waiting_for_quota", "batch_id": config["batch_id"], "unit": config["unit"], "quota": quota})
-        if STOP.wait(delay):
+        if STOP.wait(min(delay, 60)):
             return {"status": "canceled"}
     lock_dir = batch.parent.parent / "locks"
     lock_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -302,8 +308,8 @@ def wake(batch, config, results):
         if not wait_idle(Path(config["session_file"]), deadline):
             return {"status": "wake_blocked", "reason": "Named Codex session did not become idle before timeout"}
         quota = capacity.codex_capacity(session_id)
-        if capacity.codex_exhausted(quota):
-            return {"status": "wake_quota_blocked", "reason": "Observed Codex allowance exhausted; batch results remain available", "quota": quota}
+        if capacity.codex_reset_delay(quota, reserve_percent=reserve) > 0:
+            return {"status": "wake_quota_blocked", "reason": "Observed Codex allowance at or below review reserve; batch results remain available", "quota": quota}
         if not claim(batch / "wake.claim"):
             return {"status": "wake_uncertain", "reason": "Wake already claimed; refusing a duplicate inferred turn"}
         # For a large batch, prioritize failures and give the manager a pointer to the full local bundle.
@@ -388,6 +394,8 @@ def submit(args):
     session_id, session, cwd = session_file(args.session)
     manifest = read_json(args.manifest)
     jobs = validated_jobs(manifest)
+    handoff = args.handoff or capacity.codex_handoff(capacity.codex_capacity(session_id))
+    quota_wait = args.quota_wait if args.quota_wait is not None else (7 * 24 * 3600 if handoff else 0)
     batch_id = uuid.uuid4().hex
     batch = state_root() / "batches" / batch_id
     batch.mkdir(mode=0o700, parents=True, exist_ok=False)
@@ -398,11 +406,11 @@ def submit(args):
     config = {"v": 1, "batch_id": batch_id, "unit": unit, "session_id": session_id, "session_file": str(session), "cwd": str(cwd),
               "jobs": jobs, "parallel": args.parallel, "job_timeout": args.job_timeout,
               "idle_timeout": args.idle_timeout, "wake_timeout": args.wake_timeout, "wake_effort": args.wake_effort,
-              "quota_wait": args.quota_wait, "codex": codex}
+              "quota_wait": quota_wait, "handoff": handoff, "codex": codex}
     atomic_json(batch / "manifest.json", config)
     atomic_json(batch / "status.json", {"status": "submitted", "batch_id": batch_id, "unit": unit})
     launch(batch, config)
-    print(protocol.compact({"v": 1, "status": "submitted", "batch_id": batch_id, "unit": unit, "completion_file": str(batch / "completion.json")}))
+    print(protocol.compact({"v": 1, "status": "submitted", "batch_id": batch_id, "unit": unit, "handoff": handoff, "completion_file": str(batch / "completion.json")}))
     return 0
 
 
@@ -487,7 +495,8 @@ def main():
     send.add_argument("--idle-timeout", type=int, default=300)
     send.add_argument("--wake-timeout", type=int, default=300)
     send.add_argument("--wake-effort", choices=("low", "medium", "high"), help="Explicit reasoning effort for the resumed review; default inherits the session")
-    send.add_argument("--quota-wait", type=int, default=0, help="Maximum authorized wait in seconds for an observed exhausted Codex allowance to reset")
+    send.add_argument("--handoff", action="store_true", help="Reserve the final 10%% of Codex quota and defer review until reset")
+    send.add_argument("--quota-wait", type=int, help="Maximum authorized wait for Codex quota reset (default: seven days for handoff, zero otherwise)")
     inspect = sub.add_parser("status", help="Read status without invoking any AI")
     inspect.add_argument("batch_id")
     recovery = sub.add_parser("recover", help="Recover an interrupted supervisor without repeating claimed jobs or wake-ups")
@@ -499,7 +508,7 @@ def main():
     args = parser.parse_args()
     try:
         if args.action == "submit":
-            if not 1 <= args.parallel <= 4 or min(args.job_timeout, args.idle_timeout, args.wake_timeout) < 1 or args.quota_wait < 0:
+            if not 1 <= args.parallel <= 4 or min(args.job_timeout, args.idle_timeout, args.wake_timeout) < 1 or (args.quota_wait is not None and args.quota_wait < 0):
                 parser.error("Parallelism must be 1–4, timeouts positive, and quota wait nonnegative")
             return submit(args)
         if args.action == "status":

@@ -2,6 +2,12 @@
 
 Rollout began 2026-12-28 after installation approval. The pinned packages are installed in the user Nix profile, the local service is enabled, Qwen2.5-Coder 3B is downloaded, the `ai-task` wrapper and Codex skill are installed, and Google authentication succeeded after a transient DNS timeout.
 
+## Authentication persistence
+
+On 2026-12-29, Antigravity returned an authentication error after a laptop restart. A new interactive authorization using `agy login --no-browser` succeeded and `agy login --status` passed from a separate CLI process. The CLI wrote its persistent OAuth credential file under `~/.gemini/antigravity-cli/` with owner-only mode `0600` on the ext4 home filesystem. The desktop login keyring was unlocked when checked. No credential values, authorization codes or passwords were recorded.
+
+After the next normal reboot, verify `agy login --status` before starting a cloud worker. If the login keyring is locked after PIN login, unlock the existing keyring before attempting a fresh OAuth login. Keep the native credential storage and login-keyring security intact. Persistence across the next reboot remains to be verified.
+
 ## Architecture
 
 Codex remains responsible for task decomposition, acceptance criteria, reviewing diffs, running verification and reporting to the user. Use direct shell and API calls for delegation so that each worker can operate independently of the Codex conversation.
@@ -215,6 +221,21 @@ Two Codex reviews used the exact same Medium-memory worktree with the same model
 Low produced comparable findings, but essentially no token savings here and slightly higher elapsed time. Keep inherited/default Codex effort. An optional `ai-wake submit --wake-effort low` supports deliberate routine-review trials; it forwards the override to the exact named session. The forwarding was verified with a mocked wake. No default profile was lowered.
 
 After review, the real usage utility was updated against its unchanged source baseline: exact UUID and metadata selection, no raw invalid identifiers in errors, malformed-event checks, nonnegative recognized counters, and preservation of earlier valid cumulative usage. Reproducible offline verification with `scripts/benchmark-real-workflow.py --verify-current` now runs 12 tests, including three added regressions for cumulative/malformed counts and diagnostic privacy. All passed; `codex-usage --session "$CODEX_THREAD_ID" --json` also matched the actual local session and returned the expected counter fields. The real implementation is the combined reviewed result, not an unmodified worker patch. New role/model decisions and the memory note are recorded in the installed skill. Further trials are warranted on larger tasks; reported Google counts and cache metrics cannot establish actual plan-quota consumption.
+
+## Codex quota handoff
+
+Before substantial project work and between milestones, the installed manager instructions call for a local quota check:
+
+```sh
+ai-capacity --codex-only --session "$CODEX_THREAD_ID"
+ai-wake submit --handoff --session "$CODEX_THREAD_ID" --manifest /path/to/private-manifest.json
+```
+
+When either observed Codex quota window has 10% or less remaining and its reset is still in the future, `handoff.recommended` is true. The manager should prepare scoped `ai-work` jobs with explicit allowed paths, independent checks and concise project context before returning control. The second command submits those authorized jobs to the existing detached supervisor. Even ordinary batch submissions automatically enable handoff when the named session is observed at or below the reserve. The supervisor continues running independent jobs while Codex is idle, preserves their worktrees and results, and waits up to seven days by default for all observed low windows to reset before its single read-only review callback. `--quota-wait SECONDS` overrides this budget. If waiting is blocked, `ai-wake recover BATCH_ID` can resume the unclaimed callback without repeating completed jobs.
+
+Offline verification on December 29 passed the four handoff regression tests (threshold and reset windows, automatic handoff submission, blocked review without a claim, and one callback after reset), the six usage tests and the twelve existing synthetic workflow tests. The installed local-only capacity command returned the exact current session observation. No live cloud task or multi-day quota-reset callback was launched for this configuration change.
+
+Google quota admission, disabled credit overages, explicit cloud authorization and independent worktree checks still apply. The supervisor only executes already-submitted jobs. It cannot infer new objectives or transfer Codex's private conversation automatically after the provider cuts off inference. Unknown local quota observations remain unknown. The callback requires a persisted local Codex session and a running user service manager; review and integration follow the callback.
 
 ## NixOS sandbox fix and quota-aware routing
 

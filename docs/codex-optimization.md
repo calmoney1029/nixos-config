@@ -23,6 +23,12 @@ Use `/status` to inspect context, `/compact` when a long thread approaches its c
 
 The installed skills (once the user runs the installer) target repository retrieval, engineering verification and long-running builds. They have narrow descriptions and load on demand. They live under ~/.agents/skills according to the official [skill discovery documentation](https://developers.openai.com/codex/skills). For project-specific conventions, place AGENTS.md near the relevant code. Avoid large global API manuals, copied vendor docs, repeated lists of basic instructions, and globally enabled overlapping MCP tools.
 
+Superpowers is installed as a user-level Codex plugin from the official marketplace. Restore it with `codex plugin add superpowers@openai-curated --json`. Version `e9ae26d8` was installed and enabled on 2026-12-29 with 14 skills, including brainstorming, writing and executing plans, systematic debugging, and verification before completion. Start a fresh session to load the plugin. Apply its workflows in proportion to task complexity and follow the existing AI delegation, quota, and authorization instructions.
+
+Context7 is installed as a user-level Codex plugin from the upstream marketplace. Restore with `codex plugin marketplace add upstash/context7` and `codex plugin add context7@context7-marketplace`. Version 1.0.2 was installed and enabled on 2026-12-29. It includes the documentation lookup skill and hosted MCP endpoint. Authentication is on first use; start a fresh Codex session and complete sign-in if requested. Use targeted public library/version questions and omit private project data and credentials. [Context7 Codex setup](https://github.com/upstash/context7/blob/master/docs/clients/codex.mdx).
+
+The NixOS AI module declares the `codex-install-plugins` command to restore and enable both plugins for the current Codex user. Run it after installing Codex, with network access authorized. It skips plugins that are already enabled. Marketplace versions are managed by Codex, and Context7 authentication stays in the user's account. The command is deliberately invoked from the user session because system activation runs as root.
+
 For usage comparisons, use the same input commit, task, model and acceptance criteria. Run in separate worktrees or fresh test copies, compare test success, elapsed time, number of tool calls and token usage. If you have authorized a paid or quota-consuming session, collect JSON events with:
 
 ```bash
